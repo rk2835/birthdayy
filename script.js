@@ -3,7 +3,67 @@ document.addEventListener('DOMContentLoaded', function () {
     createParticles();
     initializeAnimations();
     setupScrollAnimations();
+    initializeMusic();
 });
+
+// Initialize background music that plays continuously
+function initializeMusic() {
+    const bgMusic = document.getElementById('bgMusic');
+    
+    console.log('=== AUDIO DEBUG INFO ===');
+    console.log('Audio element exists:', !!bgMusic);
+    console.log('Audio src:', bgMusic?.src);
+    console.log('Audio sources:', bgMusic?.querySelectorAll('source'));
+    
+    bgMusic.volume = 1.0; // Set volume to maximum
+    console.log('Volume set to:', bgMusic.volume);
+    
+    // Listen for audio events
+    bgMusic.addEventListener('play', () => {
+        console.log('✅ Audio started playing');
+    });
+    
+    bgMusic.addEventListener('pause', () => {
+        console.log('⏸️ Audio paused');
+    });
+    
+    bgMusic.addEventListener('ended', () => {
+        console.log('🔄 Audio ended (restarting due to loop)');
+    });
+    
+    bgMusic.addEventListener('error', (e) => {
+        console.error('❌ Audio error:', e.target.error);
+        console.error('Error code:', e.target.error?.code);
+    });
+    
+    bgMusic.addEventListener('loadstart', () => {
+        console.log('📥 Loading audio...');
+    });
+    
+    bgMusic.addEventListener('canplay', () => {
+        console.log('✓ Audio can play');
+    });
+    
+    bgMusic.addEventListener('canplaythrough', () => {
+        console.log('✓ Audio can play through');
+    });
+    
+    // Unmute after a brief delay and play automatically
+    setTimeout(() => {
+        bgMusic.muted = false;
+        bgMusic.play().then(() => {
+            console.log('✅ Audio playing automatically on page load');
+        }).catch(error => {
+            console.error('❌ Error auto-playing audio:', error);
+            // Fallback for browsers that block autoplay - play on first interaction
+            document.addEventListener('click', function playOnInteraction() {
+                bgMusic.play().catch(err => console.error('Still cannot play:', err));
+                document.removeEventListener('click', playOnInteraction);
+            });
+        });
+        console.log('Audio unmuted');
+    }, 100);
+}
 
 // Create floating particles
 function createParticles() {
@@ -245,3 +305,40 @@ photoStyle.textContent = `
     }
 `;
 document.head.appendChild(photoStyle);
+
+// Video Popup Functions
+function openVideoPopup() {
+    const modal = document.getElementById('videoModal');
+    const bgMusic = document.getElementById('bgMusic');
+    
+    // Pause background music
+    bgMusic.pause();
+    
+    modal.classList.add('show');
+}
+
+function closeVideoPopup() {
+    const modal = document.getElementById('videoModal');
+    const bgMusic = document.getElementById('bgMusic');
+    const video = modal.querySelector('video');
+    
+    // Pause the video
+    video.pause();
+    
+    // Resume background music
+    bgMusic.play().catch(error => {
+        console.log('Error resuming music:', error);
+    });
+    
+    modal.classList.remove('show');
+}
+
+// Close modal when clicking outside the video
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('videoModal');
+    modal.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            closeVideoPopup();
+        }
+    });
+});
